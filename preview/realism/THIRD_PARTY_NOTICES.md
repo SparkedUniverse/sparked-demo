@@ -1,0 +1,4 @@
+# SPARKED – Lambeau City Racing
+Original racing engine: MIT web-racing foundation; existing game mechanics retained.
+City data: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. Source geographic subset is included in source/third-ward.osm.gz; the geographic database is available under ODbL. Buildings and streets are adapted into fictional Lambeau. Original facade texture atlas created for this project.
+Sports car: Ferrari 458 Italia model by vicent091036, original https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6, distributed with three.js examples https://threejs.org/examples/webgl_materials_car.html. Model credits reporting Creative Commons Attribution 4.0 or CC0: https://www.maxpark.net/pp2-vehicle-credits.html. Adaptations: mesh decimation, materials, proportions, wheel separation, game integration. Original listing is unavailable; third-party licensing credit retained for verification. No endorsement by Ferrari.
