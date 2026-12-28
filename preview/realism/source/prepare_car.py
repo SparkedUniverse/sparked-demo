@@ -2,9 +2,9 @@ import bpy, math
 from mathutils import Matrix, Vector
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath='/workspace/scratch/b3431b23ca21/city-build/three-uncompressed.glb')
 # Use individually modeled exterior, light, tire and rim geometry. Exclude high-poly hidden interior.
-keep={'trim','lights_red','plastic_gray','metal','lights','leds','grills','glass','chrome','carbon fibre','body','wipers','yellow_trim'}
+keep={'trim','lights_red','plastic_gray','metal','lights','leds','grills','glass','chrome','carbon fibre','body','wipers','yellow_trim','interior_dark','interior_light','leather','carpet','carbon_fibre_trim'}
 root=bpy.data.objects.get('RootNode')
-wheel_names={'wheel_rr':'wheel-bl','wheel_rl':'wheel-br','wheel_fl':'wheel-fr','wheel_fr':'wheel-fl'}
+wheel_names={'wheel_rr':'wheel-br','wheel_rl':'wheel-bl','wheel_fl':'wheel-fl','wheel_fr':'wheel-fr'}
 main=bpy.data.objects.get('main')
 # Blender coordinates x=right y=-gltf z z=up. Turn body to +Z in glTF (Blender -Y).
 rot=Matrix.Rotation(math.pi,4,'Z')
@@ -17,6 +17,8 @@ for ob in list(bpy.data.objects):
  p=ob.parent
  if p==main and ob.name.split('.')[0] in keep:
   world=ob.matrix_world.copy();parts.append((ob,body_transform@world,None))
+ elif p and p.name=='steering_wheel':
+  parts.append((ob,body_transform@ob.matrix_world.copy(),None))
  elif p and p.name in wheel_names:
   # Root wheel at local origin; physics sets its position/quaternion externally.
   w=p.matrix_world.copy()

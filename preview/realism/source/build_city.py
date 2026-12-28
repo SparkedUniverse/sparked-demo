@@ -73,7 +73,7 @@ class Mesh:
    if not geom.covers(t.representative_point()) or t.intersection(geom).area<t.area*.98:continue
    p=list(t.exterior.coords)[:3];pts=[(x,y,z) for x,z in p]
    if np.cross(np.subtract(pts[1],pts[0]),np.subtract(pts[2],pts[0]))[1]<0:pts=pts[::-1]
-   self.quad(k,pts,[(x/16,z/16) for x,_,z in pts])
+   self.quad(k,pts,[(x/3.5,z/3.5) for x,_,z in pts])
  def wall(self,k,a,b,y,h,uv=None):
   self.quad(k,[(a[0],y,a[1]),(b[0],y,b[1]),(b[0],y+h,b[1]),(a[0],y+h,a[1])],uv)
  def cuboid(self,k,x,y,z,w,h,d):
@@ -88,7 +88,7 @@ class Mesh:
    v=(i+1)%n;self.quad(k,[(a[v][0],y,a[v][1]),(a[i][0],y,a[i][1]),(b[i][0],y+h,b[i][1]),(b[v][0],y+h,b[v][1])])
   self.flat(k,Polygon(b),y+h)
  def ball(self,k,x,y,z,rx,ry,rz):
-  nr=7;ns=10
+  nr=5;ns=8
   for j in range(nr):
    a=-math.pi/2+j*math.pi/nr;b=-math.pi/2+(j+1)*math.pi/nr
    for i in range(ns):
@@ -113,7 +113,12 @@ class Mesh:
     at={'POSITION':add(np.asarray(v)[ids],'<f4',5126,'VEC3',34962),'NORMAL':add(np.asarray(ns)[ids],'<f4',5126,'VEC3',34962),'TEXCOORD_0':add(np.asarray(us)[ids],'<f4',5126,'VEC2',34962)}
     prims.append({'attributes':at,'indices':i,'material':len(ml)-1})
   doc={'asset':{'version':'2.0','generator':'Sparked map builder'},'scene':0,'scenes':[{'nodes':[0]}],'nodes':[{'mesh':0,'name':'Lambeau'}],'meshes':[{'primitives':prims}],'materials':ml,'bufferViews':views,'accessors':acc,'buffers':[{'byteLength':len(buf)}]}
-  if atlas:doc.update(images=[{'uri':'facades.jpg'}],textures=[{'source':0,'sampler':0}],samplers=[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071}])
+  if atlas:
+   doc.update(images=[{'uri':n} for n in ['facades.jpg','asphalt.jpg','asphalt-normal.jpg','concrete.jpg']],textures=[{'source':i,'sampler':0 if i==0 else 1} for i in range(4)],samplers=[{'magFilter':9729,'minFilter':9987,'wrapS':33071,'wrapT':33071},{'magFilter':9729,'minFilter':9987,'wrapS':10497,'wrapT':10497}])
+   for mat in ml:
+    k=mat['name'];pbr=mat['pbrMetallicRoughness']
+    if k=='road':pbr['baseColorTexture']={'index':1};pbr['baseColorFactor']=[.62,.64,.66,1];mat['normalTexture']={'index':2,'scale':.7}
+    elif k in ['pave','curb']:pbr['baseColorTexture']={'index':3};pbr['baseColorFactor']=[.65,.63,.60,1]
   saveglb(path,doc,buf)
 def saveglb(path,doc,buf):
  path.parent.mkdir(parents=True,exist_ok=True);a=json.dumps(doc,separators=(',',':')).encode();a+=b' '*((-len(a))%4);buf=bytes(buf)+b'\0'*((-len(buf))%4)
@@ -181,7 +186,9 @@ for poly,t in buildings:
   for i in range(k):
    aa=a+(b-a)*i/k;bb=a+(b-a)*(i+1)/k
    u0=(tile%2)*.5+.004;u1=u0+.492;v0=(tile//2)*.5+.004;v1=v0+.492
-   world.wall('facade',aa,bb,.08,h,[(u0,v1),(u1,v1),(u1,v0),(u0,v0)])
+   rows=max(1,round(h/13.5))
+   for r in range(rows):
+    world.wall('facade',aa,bb,.08+h*r/rows,h/rows,[(u0,v1),(u1,v1),(u1,v0),(u0,v0)])
   c.wall('road',a,b,0,h)
   world.wall('stone' if tile in (2,3) else 'brick',a,b,h,.45)
  world.flat('roof',poly,h+.15)
@@ -202,6 +209,57 @@ for n in tree.findall('node'):
 for p in parks:
  if p.area<70:continue
  q=p.representative_point();addtree(q.x,q.y,int(abs(q.x)*100))
+# Corners, marked pedestrian crossings, traffic signals and street trees.
+intersections=[]
+for id,adj in graph.items():
+ names={v[2] for v in adj}
+ if len(names)<2 or id not in nds:continue
+ x,z=nds[id];p=Point(x,z)
+ if not bounds.contains(p) or not roadgeom.contains(p) or any(math.dist((x,z),q)<14 for q in intersections):continue
+ intersections.append((x,z))
+ # Each actual intersection receives markings aligned to its mapped street axes.
+ used=[]
+ for node,dist,name in adj:
+  if node not in nds:continue
+  d=nds[node]-nds[id];d=d/max(np.linalg.norm(d),.001)
+  if any(abs(np.dot(d,v))>.93 for v in used):continue
+  used.append(d);n=np.array([-d[1],d[0]])
+  for side in [-1,1]:
+   center=np.array([x,z])+d*side*7
+   if not roadgeom.contains(Point(center)):continue
+   for k in range(-3,4):
+    a=center+n*k*1.2;b=a+d*.55
+    world.flat('white',LineString([a,b]).buffer(.35,cap_style=2),.034)
+   pole=center+n*side*6.6;px,pz=pole
+   if any(b.contains(Point(px,pz)) for b,t in buildings):continue
+   world.cyl('metal',px,pz,.07,4.8,.085,.065,7)
+   world.cuboid('yellow',px,4.2,pz,.46,.74,.38)
+   world.cuboid('metal',px,4.28,pz-.20,.29,.61,.05)
+   world.cuboid('leaf2',px,4.34,pz-.235,.14,.14,.03)
+# Tree pits/green street furniture in sidewalks, in addition to actual mapped trees.
+for line,width,t in roads:
+ if width<8 or t.get('highway')=='service':continue
+ for d in np.arange(17,line.length-12,40):
+  a=np.array(line.interpolate(d).coords[0]);b=np.array(line.interpolate(min(line.length,d+1)).coords[0]);v=b-a;v/=max(np.linalg.norm(v),.001);n=np.array([-v[1],v[0]])
+  sign=1 if rng.random()<.5 else -1;x,z=a+n*sign*(width/2+1.45)
+  pt=Point(x,z)
+  if not sidewalk.contains(pt) or any(p.distance(pt)<1.5 for p,t in buildings) or water.distance(pt)<2 or any(pt.distance(Point(*q))<8 for q in intersections):continue
+  if rng.random()<.75:
+   world.cuboid('brick',x,.07,z,1.3,.08,1.3);addtree(x,z,int(abs(x*13+z*41)))
+  else:
+   world.cuboid('metal',x,.07,z,.11,.43,.115)
+   world.cuboid('brick',x,.5,z,1.6,.11,.5);world.cuboid('brick',x,.8,z,1.6,.33,.11)
+# Distant original downtown skyline; not playable scenery, visually distinguishes the river district.
+for x,z,w,d,h in [(-65,470,33,26,92),(-98,495,27,30,118),(-20,530,31,29,75),(28,465,27,26,69),(68,520,33,27,96),(-148,500,44,32,65),(-190,460,23,24,54),(129,520,27,28,72)]:
+ world.cuboid('glass' if h>80 else 'stone',x,-.1,z,w,h,d)
+ for y in np.arange(6,h-2,3.7):
+  for k in [-1,1]:
+   world.cuboid('glass',x,y,z+k*(d/2+.04),w*.94,2.25,.10)
+   world.cuboid('glass',x+k*(w/2+.04),y,z,.10,2.25,d*.94)
+ world.cuboid('roof',x,h,z,w*.52,2.9,d*.52)
+# Original spired historic civic tower with setbacks on horizon.
+world.cuboid('brick',40,0,515,18,42,18);world.cuboid('stone',40,42,515,11,24,11)
+world.cyl('roof',40,515,66,19,6,.1,8)
 # Riverwalk retaining wall and detailed guardrail on dry shore.
 for rg in getattr(water,'geoms',[water]):
  if rg.geom_type!='Polygon':continue

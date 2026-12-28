@@ -17,3 +17,15 @@
 @media(max-width:750px){.left-panel,.right-panel{width:25%;max-width:none}.panel-content{padding:8px}.center-panel{width:44%;padding:10px}.game-title{font-size:1.4rem}.race-instructions{font-size:.65rem}}
 
 .checkpoint-hud{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:10;display:flex;flex-direction:column;gap:5px;background:rgba(8,12,22,.84);border:1px solid #8b75c6;border-radius:10px;padding:10px 18px;text-align:center;pointer-events:none;color:white;font:13px system-ui}.checkpoint-hud b{font-size:10px;letter-spacing:2px;color:#bb9eff}#speedometer .gauge{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}.checkpoint-hud span{font-weight:600}
+
+.lambeau-lobby{background:radial-gradient(ellipse at 50% 45%,#40285f 0%,#17182b 37%,#070912 82%);color:#fff}
+.lambeau-lobby .game-header{background:transparent}
+.lambeau-lobby .center-panel{top:50%;bottom:auto;transform:translate(-50%,-42%);width:min(500px,50vw);padding:26px 30px 23px;background:linear-gradient(155deg,#25263be8,#111424f5);border:1px solid #8a67b7}
+.lambeau-lobby #car-model-container{height:225px;max-height:31vh}
+.lambeau-lobby .left-panel,.lambeau-lobby .right-panel{top:112px;background:#15172ad9}
+.lambeau-lobby .panel-content button,.lambeau-lobby #join-party-btn{background:#33204e;border:1px solid #9d70cf;box-shadow:none}
+.lambeau-lobby #play-btn{margin-top:4px}
+.lambeau-lobby .right-panel{min-height:60px}
+.lambeau-lobby .color-option.active{box-shadow:0 0 12px #b78cff}
+.checkpoint-hud{top:85px}
+@media(max-width:820px){.lambeau-lobby .center-panel{width:50vw;padding:12px}.lambeau-lobby #car-model-container{max-height:22vh}.checkpoint-hud{top:75px;padding:7px 10px}}

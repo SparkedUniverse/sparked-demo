@@ -3,6 +3,8 @@ import json,struct,shutil,gzip
 base=Path('realism-work');out=Path('realism-publish');out.mkdir(exist_ok=True)
 for rel in ['index.html','game.html','favicon.png','assets/main-Bd4B4Iui.js','assets/GLTFLoader-BwMWDfuw.js','assets/game-CNX8W6Fa.css','assets/main-mH0DfUls.css','assets/sparked-theme.css','models/maps/map1/track.glb','models/maps/map1/gates.glb','models/maps/map2/gates.glb','models/maps/map1/track-outline.glb','models/maps/map2/track-outline.glb','models/maps/map1/facades.jpg']:
  p=out/rel;p.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(base/rel,p)
+for src in (base/'models/maps/map1').glob('*.jpg'):
+ shutil.copyfile(src,out/'models/maps/map1'/src.name)
 def split(raw,parent,prefix,size=450*1024):
  parent.mkdir(parents=True,exist_ok=True);names=[]
  for i in range(0,len(raw),size):
@@ -39,7 +41,7 @@ shutil.copyfile('city-build/osm.osm.gz',out/'source/third-ward.osm.gz')
 for name in ['build_city.py','decode_car.py','prepare_car.py','patch_realism.py','package_realism.py']:shutil.copyfile(Path('city-build')/name,out/'source'/name)
 (out/'THIRD_PARTY_NOTICES.md').write_text('''# SPARKED – Lambeau City Racing
 Original racing engine: MIT web-racing foundation; existing game mechanics retained.
-City data: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. Source geographic subset is included in source/third-ward.osm.gz; the geographic database is available under ODbL. Buildings and streets are adapted into fictional Lambeau. Original facade texture atlas created for this project.
+City data: © OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright. Source geographic subset is included in source/third-ward.osm.gz; the geographic database is available under ODbL. Buildings and streets are adapted into fictional Lambeau. Original facade texture atlas created for this project. Photographic asphalt, concrete and sky materials from Poly Haven (CC0): https://polyhaven.com/a/asphalt_02, https://polyhaven.com/a/concrete_floor_02, https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky.
 Sports car: Ferrari 458 Italia model by vicent091036, original https://sketchfab.com/models/57bf6cc56931426e87494f554df1dab6, distributed with three.js examples https://threejs.org/examples/webgl_materials_car.html. Model credits reporting Creative Commons Attribution 4.0 or CC0: https://www.maxpark.net/pp2-vehicle-credits.html. Adaptations: mesh decimation, materials, proportions, wheel separation, game integration. Original listing is unavailable; third-party licensing credit retained for verification. No endorsement by Ferrari.
 ''')
 for f in ['index.html','game.html']:
